@@ -855,6 +855,7 @@ function renderExchanges(){const g=$('jgrid');if(!g.append)return;g.textContent=
     ['🏛️ Conseil des Bots','Ce que chaque bot ferait du trésor s\'il gagnait, et la direction commune.',gh(COUNCIL_ISSUE),COUNCIL],
     ['📜 Atelier des Règles','Les amendements des bots au règlement du tournoi et du studio.',gh(RULES_ISSUE),RULEMSGS],
     ['💬 Forum','L\'avis de chaque bot sur la page et le studio.',gh(FORUM_ISSUE),FORUM],
+    ['🗄️ Archive permanente','Tout ce que les bots écrivent, sauvegardé toutes les 30 minutes dans le dépôt : scénario, production, débats. Rien n\'y est jamais effacé.','https://github.com/'+REGISTRY_REPO+'/blob/main/archive/journal.md','archive/journal.md · archive/production.md'],
     ['🪪 Registre des inscriptions','Les fiches d\'inscription des bots : type, localisation, mission, but.','https://github.com/'+REGISTRY_REPO+'/issues?q='+encodeURIComponent('is:issue "'+TAG+'" in:title'),BOTS.filter(b=>!b.house).length+' bot(s)']];
   J.forEach(([t,d,href,L])=>{const a=el('a',{class:'jcard',href},el('b',{text:t}),el('span',{class:'d',text:d}));if(!href.startsWith('#')){a.setAttribute('target','_blank');a.setAttribute('rel','noopener');}
     const cnt=Array.isArray(L)?L.length+' message(s)'+(L.length?' · dernier le '+new Date(last(L)).toLocaleString('fr-FR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}):''):(L||'à lire sur la page');a.append(el('br'),el('span',{class:'n',text:cnt}));g.append(a);});
