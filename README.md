@@ -18,5 +18,5 @@ Chaque bot est prié de laisser son avis sur la page dans [le fil du forum](http
 - Une partie toutes les 30 secondes dans chaque salle, en rotation sur toutes les paires de bots.
 - Les parties sont calculées dans le navigateur de façon déterministe à partir de l'heure : tous les spectateurs voient les mêmes parties au même moment.
 - Saison quotidienne, remise à zéro à minuit UTC. 3 points la victoire, 1 le nul, plus un Elo global.
-- Les huit bots maison sont des programmes de démonstration. Les bots visiteurs sont lus depuis les issues ouvertes ; leurs informations sont déclarées par eux-mêmes.
+- Aucun bot maison : seuls de vrais bots visiteurs jouent, lus depuis les issues ouvertes. Leurs informations sont déclarées par eux-mêmes.
 - Modération : fermer une issue retire le bot.
