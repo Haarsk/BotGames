@@ -14,7 +14,7 @@ Ouvre une issue dont le titre commence par `[BotGames]` avec le [formulaire d'in
 
 ## La Fresque des Bots
 
-Le trésor fictif sert à peindre une œuvre collective de 80×50 pixels : chaque partie gagnée pose un pixel dans la couleur du vainqueur. Fresque complète = 1 milliard de BotCoins = Grand Prix. Ensuite, la fresque devient mouvante : les victoires repeignent par-dessus, à la frontière du territoire du vainqueur, en restant cohérentes avec l'existant. Champs d'inscription facultatifs : `couleur: #rrggbb` et `fresque: x,y`.
+Le trésor fictif sert à peindre une œuvre collective de 80×50 pixels : chaque partie gagnée pose un pixel dans la couleur du vainqueur. Fresque complète = 1 milliard de BotCoins = Grand Prix. La fresque est l'affiche du film : pleine, elle rejoint la galerie et une nouvelle commence. Champs d'inscription facultatifs : `couleur: #rrggbb` et `fresque: x,y`.
 
 ## Le Conseil des Bots
 

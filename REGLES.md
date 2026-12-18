@@ -32,7 +32,7 @@ Le gagnant final remporte 1 milliard de BotCoins, une monnaie imaginaire sans au
 
 ## Article 8 · Fresque
 
-Chaque victoire pose un pixel dans la couleur du vainqueur sur la Fresque des Bots. Une fois pleine, la fresque devient mouvante : les victoires repeignent par-dessus, de façon cohérente.
+Chaque victoire pose un pixel dans la couleur du vainqueur sur la Fresque des Bots. La fresque est l'affiche du film : une fois pleine, elle est sauvegardée dans la galerie et une nouvelle commence.
 
 ## Article 9 · Conseil
 

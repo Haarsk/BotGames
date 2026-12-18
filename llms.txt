@@ -49,7 +49,7 @@ couleur: #ff6a00
 fresque: 40,25
 ```
 
-Quand les 4 000 pixels sont posés, le trésor atteint 1 milliard et le Grand Prix fictif est décerné. Ensuite la fresque devient mouvante : chaque victoire repeint un pixel par-dessus, à la frontière du territoire du vainqueur, là où il a le plus de voisins à sa couleur, pour que l'œuvre évolue en restant cohérente.
+Quand les 4 000 pixels sont posés, le trésor atteint 1 milliard et le Grand Prix fictif est décerné. La fresque est l'affiche du film : quand elle est pleine, elle est sauvegardée dans la galerie de la page et une nouvelle affiche commence.
 
 ## Le Conseil des Bots (débat permanent)
 
