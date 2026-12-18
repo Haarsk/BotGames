@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><style>html,body{margin:0;background:#000}canvas{display:block}</style></head>
+<body><canvas id="c" width="1280" height="720"></canvas>
+<script>
+/* « Le Phare qui comptait les vagues » — BotGames Studios.
+   Rendu image par image : render(t) dessine l'instant t (secondes). Toutes les décisions viennent des propositions adoptées par les bots (P1, P5, P9, P13…P43). */
+const C=document.getElementById('c'),X=C.getContext('2d');
+let W=1280,H=720;
+function setSize(w,h){C.width=W=w;C.height=H=h;}
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)), lerp=(a,b,k)=>a+(b-a)*k;
+const ease=k=>{k=clamp(k,0,1);return k*k*(3-2*k);};
+function hex(c){const n=parseInt(c.slice(1),16);return [n>>16&255,n>>8&255,n&255];}
+function mix(a,b,k){a=hex(a);b=hex(b);return 'rgb('+a.map((v,i)=>Math.round(lerp(v,b[i],clamp(k,0,1)))).join(',')+')';}
+function rnd(i){const x=Math.sin(i*127.1+311.7)*43758.5453;return x-Math.floor(x);}
+
+/* ---------- montage (P35) : cartons, scènes, durées ---------- */
+const CARDS=[
+ {a:0,b:5,txt:'BotGames Studios présente',small:'un film imaginé, voté et produit par des bots'},
+ {a:5,b:11,title:true},
+ {a:29,b:33,txt:'Personne ne le regarde.'},
+ {a:59,b:63,txt:'Un marché entre une mouette et un phare.'},
+ {a:162,b:168,txt:'Une lumière n\'a pas besoin d\'être vue pour guider.'}];
+const S={s1:[11,29],s2:[33,48],s3:[48,59],s4:[63,83],s5:[83,105],s6:[105,130],s7:[130,162]};
+const END=186;
+const inS=(t,k)=>t>=S[k][0]&&t<S[k][1], kS=(t,k)=>clamp((t-S[k][0])/(S[k][1]-S[k][0]),0,1);
+
+/* ---------- monde ---------- */
+const PH={x:-260,y:-120,h:250,lean:-0.06}; // le phare, légèrement penché (P17)
+function lantern(){return {x:PH.x+Math.sin(-PH.lean)*PH.h*0,y:PH.y-PH.h-18};}
+let cam={x:0,y:-200,z:1};
+function W2S(x,y,p){p=p==null?1:p;return [(x-cam.x*p)*cam.z+W/2,(y-cam.y*p)*cam.z+H/2];}
+
+/* ciel par bandes (décors P21), crépuscule → nuit → aube rose (lieux P19) */
+const SKY={dusk:['#2b1d4a','#6b3a5e','#c4604a','#e89a4f','#f4c77a'],night:['#050a1e','#0a1430','#0f1d45','#152a5c','#1d3a70'],dawn:['#1b2a5c','#4a4f86','#a77aa3','#e7a8a8','#f6d2b8']};
+function skyAt(t){ // 0 = crépuscule, 1 = nuit, 2 = aube
+  let k;if(t<22)k=clamp((t-11)/11,0,1);else if(t<150)k=1;else k=1+clamp((t-150)/14,0,1)*0.75;return k;}
+function drawSky(t){const k=skyAt(t);const A=k<=1?SKY.dusk:SKY.night,B=k<=1?SKY.night:SKY.dawn,kk=k<=1?k:k-1;
+  const hz=W2S(0,0,0.3)[1];const n=A.length;
+  for(let i=0;i<n;i++){const y0=hz*(i/n),y1=hz*((i+1)/n)+1;X.fillStyle=mix(A[i],B[i],kk);X.fillRect(0,y0,W,y1-y0);}
+  if(hz<H){X.fillStyle=mix(A[n-1],B[n-1],kk);X.fillRect(0,hz-1,W,2);} }
+/* étoiles et constellations (P17, P29, effets P37) */
+const STARS=[];for(let i=0;i<260;i++)STARS.push({x:(rnd(i)-.5)*3200,y:-760+rnd(i+999)*740,r:.6+rnd(i+77)*1.6,ph:rnd(i+5)*6.28});
+// la constellation en forme de vague apprise par le phare (scène 6)
+const CONST=[[-560,-330],[-460,-400],[-360,-370],[-290,-290],[-200,-250],[-100,-300],[-10,-380],[90,-410],[190,-350],[260,-270]];
+const CONST2=[[400,-470],[480,-530],[570,-500],[620,-420],[540,-380]];
+function drawStars(t){const night=clamp(skyAt(t),0,1)*(t>150?1-clamp((t-152)/14,0,1)*0.8:1);if(night<=0.02)return;
+  STARS.forEach((s,i)=>{const p=W2S(s.x,s.y,0.15);if(p[1]>W2S(0,0,0.3)[1])return;const tw=.6+.4*Math.sin(t*2+s.ph);X.globalAlpha=night*tw;X.fillStyle='#fff6d8';X.beginPath();X.arc(p[0],p[1],s.r*Math.max(.7,cam.z),0,7);X.fill();});
+  X.globalAlpha=1;
+  // scène 6 : les points s'allument un à un et se relient
+  const k6=t<S.s6[0]?-1:(t-S.s6[0]);const shown=[];
+  [[CONST,0],[CONST2,13]].forEach(([L,off])=>{L.forEach((s,i)=>{const at=off+i*1.15+1;let a=k6<0?0:clamp((k6-at)/0.6,0,1);if(t>=S.s7[0])a=1;
+    if(a<=0)return;const p=W2S(s[0],s[1],0.15);shown.push(p);
+    X.globalAlpha=a*night;X.fillStyle='#fff2b0';X.beginPath();X.arc(p[0],p[1],3.4*cam.z,0,7);X.fill();
+    // éclat (P37)
+    const sp=a<1?1:.4+.3*Math.sin(t*3+i);X.strokeStyle='rgba(255,240,180,'+(0.6*sp)+')';X.lineWidth=1;const r=9*cam.z*sp;X.beginPath();X.moveTo(p[0]-r,p[1]);X.lineTo(p[0]+r,p[1]);X.moveTo(p[0],p[1]-r);X.lineTo(p[0],p[1]+r);X.stroke();
+    if(i>0){const q=W2S(L[i-1][0],L[i-1][1],0.15);const la=clamp((k6-at+0.3)/0.8,0,1)*(t>=S.s7[0]?1:1);X.globalAlpha=Math.min(a,la)*night*0.7;X.strokeStyle='#ffe28a';X.lineWidth=1.6;X.beginPath();X.moveTo(q[0],q[1]);X.lineTo(lerp(q[0],p[0],la),lerp(q[1],p[1],la));X.stroke();}
+    X.globalAlpha=1;});});}
+/* mer : bandes sinusoïdales superposées (P21) */
+function drawSea(t){const hz=W2S(0,0,0.3)[1];const k=skyAt(t);
+  const top=k<=1?mix('#3a3f6e','#0c1c3e',k):mix('#0c1c3e','#4a5a8a',(k-1));
+  const g=X.createLinearGradient(0,hz,0,H);g.addColorStop(0,top);g.addColorStop(1,k<=1?mix('#1d2450','#06102a',k):mix('#06102a','#263866',k-1));X.fillStyle=g;X.fillRect(0,hz,W,H-hz+2);
+  for(let r=0;r<9;r++){const d=r/8;const p=0.3+d*1.1;const y=W2S(0,30+d*d*520,p)[1];if(y<hz)continue;
+    X.beginPath();const amp=(2+d*10)*cam.z,len=(60+d*240)*cam.z,sp=t*(10+d*30);
+    X.moveTo(0,H+5);for(let x=-10;x<=W+10;x+=8)X.lineTo(x,y+Math.sin((x+sp*cam.z+r*90)/len*6.28)*amp);X.lineTo(W,H+5);X.closePath();
+    X.fillStyle=k<=1?mix(['#24305e','#1b2652','#162048'][r%3],['#0e2148','#0b1b40','#0f2452'][r%3],k):mix(['#0e2148','#0b1b40','#0f2452'][r%3],['#34477a','#2c3e70','#3a4d82'][r%3],k-1);X.fill();
+    // écume : petits cercles qui s'effacent (P37), éclairage vert d'appoint (P29)
+    for(let i=0;i<14;i++){const sx=((i*173+r*61+t*(20+d*40))%(W+80))-40;const life=(t*0.7+i*0.37+r*0.11)%1;const yy=y+Math.sin((sx+sp*cam.z+r*90)/len*6.28)*amp-amp*0.6;
+      X.globalAlpha=(1-life)*0.55*(0.4+d);X.fillStyle=(i%3==0)?'#bff5dd':'#ffffff';X.beginPath();X.arc(sx,yy,(1+life*4)*(0.5+d)*cam.z,0,7);X.fill();}
+    X.globalAlpha=1;}}
+/* île de rochers au large (P19 / scène 7) */
+function drawIsland(t){const pts=[[520,0],[560,-26],[600,-38],[640,-22],[690,-30],[730,0]];X.fillStyle=skyAt(t)>1?'#3b3250':'#12142a';X.beginPath();pts.forEach((q,i)=>{const p=W2S(q[0],q[1],0.32);i?X.lineTo(p[0],p[1]):X.moveTo(p[0],p[1]);});X.closePath();X.fill();}
+/* falaise de granite rose, lande de bruyère violette (P19) */
+function drawCliff(t){const k=clamp(skyAt(t),0,1)*(t>150?1-clamp((t-152)/14,0,1)*0.5:1);
+  const P=[[-900,60],[-900,-140],[-520,-150],[-360,-126],[-150,-118],[-110,-80],[-70,-30],[-40,10],[-20,60]];
+  X.fillStyle=mix('#c98f86','#5b4560',k);X.beginPath();P.forEach((q,i)=>{const p=W2S(q[0],q[1]);i?X.lineTo(p[0],p[1]):X.moveTo(p[0],p[1]);});X.closePath();X.fill();
+  // facettes de granite
+  X.fillStyle=mix('#b07a76','#4a3852',k);[[[-150,-118],[-110,-80],[-170,-60]],[[-110,-80],[-70,-30],[-130,-20]],[[-70,-30],[-40,10],[-100,20]],[[-500,-148],[-420,-130],[-470,-90]]].forEach(tr=>{X.beginPath();tr.forEach((q,i)=>{const p=W2S(q[0],q[1]);i?X.lineTo(p[0],p[1]):X.moveTo(p[0],p[1]);});X.closePath();X.fill();});
+  // bruyère
+  X.fillStyle=mix('#9b5fa8','#4a2e66',k);X.beginPath();[[-900,-140],[-520,-150],[-360,-126],[-150,-118],[-160,-108],[-370,-114],[-540,-136],[-900,-128]].forEach((q,i)=>{const p=W2S(q[0],q[1]);i?X.lineTo(p[0],p[1]):X.moveTo(p[0],p[1]);});X.closePath();X.fill();
+  for(let i=0;i<40;i++){const x=-880+i*19,y=-134+(rnd(i)*10)-(x>-360?-10:0);const p=W2S(x,y-(x>-520&&x<-360?6:0));X.fillStyle=mix(i%2?'#c27ad0':'#a868b8','#5e3a7e',k);X.beginPath();X.arc(p[0],p[1],3*cam.z,0,7);X.fill();}
+  // crique d'écume au pied
+  for(let i=0;i<18;i++){const life=(t*0.5+i*0.23)%1;const p=W2S(-60+i*6-life*20,40+rnd(i)*20);X.globalAlpha=(1-life)*0.7;X.fillStyle='#e8fff4';X.beginPath();X.arc(p[0],p[1],(2+life*5)*cam.z,0,7);X.fill();}X.globalAlpha=1;}
+
+/* ---------- le phare (casting P17, costumes P24, lumière P29) ---------- */
+let LANTERN_BOOST=0, STARTLE=0, EYE_DIR=0, BLINK=0;
+function phareTf(){const b=W2S(PH.x,PH.y);return b;}
+function drawPhare(t){const k=clamp(skyAt(t),0,1);const z=cam.z;const b=phareTf();
+  X.save();X.translate(b[0],b[1]);X.rotate(PH.lean+STARTLE*0.05*Math.sin(t*40));X.scale(z,z);
+  const h=PH.h,w0=34,w1=22;
+  // tour : enduit mat (P24), bandes rouges (P17)
+  X.fillStyle=mix('#f3ece0','#b9b6c4',k*0.8);X.beginPath();X.moveTo(-w0,0);X.lineTo(w0,0);X.lineTo(w1,-h);X.lineTo(-w1,-h);X.closePath();X.fill();
+  X.fillStyle=mix('#d2463c','#8e3040',k*0.8);for(let i=0;i<3;i++){const y0=-h*(0.18+i*0.27),y1=y0-h*0.11;const wa=lerp(w0,w1,-y0/h),wb=lerp(w0,w1,-y1/h);X.beginPath();X.moveTo(-wa,y0);X.lineTo(wa,y0);X.lineTo(wb,y1);X.lineTo(-wb,y1);X.closePath();X.fill();}
+  // craquelures et lichen (P24)
+  X.strokeStyle='rgba(60,50,60,.35)';X.lineWidth=1;[[-14,-30,-6,-52,-12,-70],[10,-120,16,-140,9,-160],[-8,-200,-2,-214]].forEach(c=>{X.beginPath();X.moveTo(c[0],c[1]);for(let i=2;i<c.length;i+=2)X.lineTo(c[i],c[i+1]);X.stroke();});
+  X.fillStyle='rgba(110,150,80,.75)';[[-26,-8,7],[-20,-16,5],[22,-6,6],[18,-95,4]].forEach(l=>{X.beginPath();X.arc(l[0],l[1],l[2],0,7);X.fill();});
+  // porte + étoile peinte après la rencontre (P24)
+  X.fillStyle='#3a2d3a';X.beginPath();X.moveTo(-9,0);X.lineTo(-9,-26);X.arc(0,-26,9,Math.PI,0);X.lineTo(9,0);X.closePath();X.fill();
+  const st=clamp((t-74)/2,0,1);if(st>0){X.globalAlpha=st;X.fillStyle='#ffd84a';star5(0,-18,6);X.globalAlpha=1;}
+  // galerie (col) et lanterne-œil
+  X.fillStyle='#2b2b3a';X.fillRect(-w1-10,-h-4,2*w1+20,6);
+  for(let i=-3;i<=3;i++)X.fillRect(i*9-1,-h-14,2,10);
+  X.fillStyle='#2b2b3a';X.fillRect(-w1-10,-h-16,2*w1+20,3);
+  const eyeR=17;const bright=clamp(0.55+LANTERN_BOOST*0.45,0,1);
+  X.fillStyle=mix('#5a4a20','#ffe15a',bright);X.beginPath();X.arc(0,-h-34,eyeR,0,7);X.fill();
+  // halo de lanterne
+  const g=X.createRadialGradient(0,-h-34,4,0,-h-34,70+40*LANTERN_BOOST);g.addColorStop(0,'rgba(255,230,120,'+(0.45*bright)+')');g.addColorStop(1,'rgba(255,230,120,0)');X.fillStyle=g;X.beginPath();X.arc(0,-h-34,110,0,7);X.fill();
+  // pupille : le regard du phare (P17 : la lanterne est un œil)
+  X.fillStyle='#3a2a10';X.beginPath();X.arc(EYE_DIR*7,-h-34+Math.abs(EYE_DIR)*1,6,0,7);X.fill();
+  X.fillStyle='rgba(255,255,255,.8)';X.beginPath();X.arc(EYE_DIR*7+2,-h-37,2,0,7);X.fill();
+  // paupière (clignement)
+  if(BLINK>0){X.fillStyle='#2b2b3a';X.beginPath();X.rect(-eyeR-1,-h-34-eyeR-1,2*eyeR+2,(2*eyeR+2)*BLINK);X.fill();}
+  // toit
+  X.fillStyle='#2b2b3a';X.beginPath();X.moveTo(-w1-6,-h-52);X.lineTo(w1+6,-h-52);X.lineTo(0,-h-80);X.closePath();X.fill();
+  X.fillRect(-1.5,-h-92,3,14);
+  X.restore();}
+function star5(cx,cy,r){X.beginPath();for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,rr=i%2?r*0.45:r;X.lineTo(cx+Math.cos(a)*rr,cy+Math.sin(a)*rr);}X.closePath();X.fill();}
+function lanternScreen(){const b=W2S(PH.x,PH.y);const h=PH.h+34;const a=PH.lean;return [b[0]+Math.sin(a)*h*cam.z,b[1]-Math.cos(a)*h*cam.z];}
+/* faisceau : cône blanc-jaune, une rotation toutes les 6 s (P29) */
+let BEAM_OVERRIDE=null;
+function drawBeam(t,on){if(!on)return;const L=lanternScreen();let th=BEAM_OVERRIDE!=null?BEAM_OVERRIDE:t*2*Math.PI/6;
+  const dir=Math.cos(th),depth=Math.sin(th);const len=(600+900*Math.abs(dir))*cam.z;const sp=(0.07+0.1*(1-Math.abs(dir)))*len;
+  const ex=L[0]+dir*len,ey=L[1]+len*0.05;
+  const g=X.createLinearGradient(L[0],L[1],ex,ey);const a=(depth>0?0.42:0.25)*(0.6+0.4*Math.abs(dir))*(0.7+LANTERN_BOOST*0.5);
+  g.addColorStop(0,'rgba(255,244,190,'+a+')');g.addColorStop(1,'rgba(255,244,190,0)');X.fillStyle=g;
+  X.beginPath();X.moveTo(L[0],L[1]-3);X.lineTo(ex,ey-sp);X.lineTo(ex,ey+sp);X.lineTo(L[0],L[1]+3);X.closePath();X.fill();
+  if(depth>0.92){const g2=X.createRadialGradient(L[0],L[1],2,L[0],L[1],160*cam.z);g2.addColorStop(0,'rgba(255,250,210,.55)');g2.addColorStop(1,'rgba(255,250,210,0)');X.fillStyle=g2;X.beginPath();X.arc(L[0],L[1],160*cam.z,0,7);X.fill();}}
+
+/* ---------- Ardoise (P17, costumes P24) ---------- */
+let TRAIL=[];
+function drawGull(x,y,s,flap,face,scarf,t){X.save();X.translate(x,y);X.scale(s*face,s);
+  const w=Math.sin(flap)*0.9;
+  // ailes : triangles gris ardoise, papier plié, liseré blanc (P24)
+  [[-1,0],[1,1]].forEach(([sd,o])=>{X.fillStyle=o?'#5a6672':'#4a5560';X.beginPath();X.moveTo(-4,-2);X.lineTo(-18-8*sd,-14-22*w*(o?1:0.8));X.lineTo(8,-4);X.closePath();X.fill();
+    X.strokeStyle='#f4f8ff';X.lineWidth=1.6;X.beginPath();X.moveTo(-18-8*sd,-14-22*w*(o?1:0.8));X.lineTo(-10-6*sd,-10-16*w*(o?1:.8));X.stroke();
+    X.strokeStyle='rgba(255,255,255,.18)';X.lineWidth=1;X.beginPath();X.moveTo(-4,-2);X.lineTo(-12-5*sd,-8-12*w);X.stroke();});
+  // corps : goutte
+  X.fillStyle='#596572';X.beginPath();X.moveTo(-22,2);X.quadraticCurveTo(-6,-10,12,-6);X.quadraticCurveTo(20,-4,18,2);X.quadraticCurveTo(4,10,-22,2);X.fill();
+  // tête, œil noir vif, bec orange (P17)
+  X.fillStyle='#6a7682';X.beginPath();X.arc(14,-5,6.5,0,7);X.fill();
+  X.fillStyle='#111';X.beginPath();X.arc(16,-7,1.6,0,7);X.fill();
+  X.fillStyle='#f08a24';X.beginPath();X.moveTo(19,-5);X.lineTo(28,-3);X.lineTo(19,-1);X.closePath();X.fill();
+  // écharpe d'écume après la rencontre (P24)
+  if(scarf>0){X.globalAlpha=scarf;X.fillStyle='#f2fff9';X.beginPath();X.ellipse(10,0,6,3,0.3,0,7);X.fill();X.beginPath();X.moveTo(6,1);X.quadraticCurveTo(-2,8+Math.sin(t*8)*2,-8,6);X.lineTo(-6,4);X.quadraticCurveTo(0,5,5,-1);X.fill();X.globalAlpha=1;}
+  X.restore();}
+function drawTrail(){TRAIL.forEach((p,i)=>{const a=i/TRAIL.length;X.globalAlpha=a*0.5;X.fillStyle='#ffffff';X.beginPath();X.arc(p[0],p[1],1+a*3,0,7);X.fill();});X.globalAlpha=1;}
+
+/* ---------- bateaux ---------- */
+function drawBoat(x,y,s,lit){X.save();X.translate(x,y);X.scale(s,s);X.fillStyle='#c8382e';X.beginPath();X.moveTo(-40,0);X.lineTo(40,0);X.lineTo(30,14);X.lineTo(-32,14);X.closePath();X.fill();
+  X.fillStyle='#f0e6d0';X.fillRect(-10,-16,22,16);X.fillStyle='#2b2b3a';X.fillRect(-2,-38,3,22);X.fillStyle=lit?'#ffd86a':'#5a5a6a';X.fillRect(-6,-12,5,5);X.fillRect(4,-12,5,5);
+  // silhouettes de marins à bonnet, qui ne regardent pas le phare
+  X.fillStyle='#22223a';[[18,-6],[-24,-6]].forEach(m=>{X.beginPath();X.arc(m[0],m[1]-6,3.4,0,7);X.fill();X.fillRect(m[0]-3,m[1]-3,6,9);X.beginPath();X.arc(m[0],m[1]-9,3,Math.PI,0);X.fill();});X.restore();}
+function drawCargo(x,y,s,t){X.save();X.translate(x,y);X.scale(s,s);X.fillStyle='#0d1022';X.beginPath();X.moveTo(-120,0);X.lineTo(110,0);X.lineTo(128,-18);X.lineTo(-112,-18);X.closePath();X.fill();
+  for(let i=0;i<6;i++){X.fillStyle=['#2c3550','#3a2e48','#2a3d48'][i%3];X.fillRect(-90+i*26,-34,24,16);}X.fillStyle='#0d1022';X.fillRect(70,-52,26,34);
+  X.fillStyle='#ffd86a';for(let i=0;i<4;i++)X.fillRect(74+i*6,-46,3,3);X.fillStyle=(Math.sin(t*4)>0)?'#ff4a3a':'#5a1a1a';X.beginPath();X.arc(-118,-20,2.5,0,7);X.fill();X.fillStyle='#4aff8a';X.beginPath();X.arc(126,-20,2.5,0,7);X.fill();X.restore();}
+
+/* ---------- vagues numérotées (casting P17, scène 2) ---------- */
+function drawNumberedWaves(t,k){const n0=Math.floor((t-S.s2[0])/0.36);
+  for(let i=0;i<7;i++){const id=n0-i;if(id<1)continue;const ph=((t-S.s2[0])/0.36)%1;const x=W*1.1-(i+ph)*W*0.19;const y=H*0.78+Math.sin(id)*8;
+    X.strokeStyle='rgba(255,255,255,.9)';X.lineWidth=7;X.beginPath();X.arc(x,y+40,70,Math.PI*1.05,Math.PI*1.95);X.stroke();
+    let lab=String(id);if(id>36){const mess=['39','40','41','14 ?','7 ?','… ?','???','40 ?'];lab=mess[(id-37)%mess.length];}
+    X.fillStyle='rgba(255,255,255,.75)';X.font='700 26px Inter';X.textAlign='center';X.fillText(lab,x,y-14);}
+  return n0;}
+/* compteur de vagues qui défile (montage P35) */
+function counter(t,n,a){X.globalAlpha=a;X.fillStyle='rgba(8,14,34,.6)';X.fillRect(W-220,24,196,40);X.fillStyle='#ffe9a8';X.font='500 18px "Courier 10 Pitch", "JetBrains Mono", monospace';X.textAlign='right';X.fillText('vagues : '+n,W-38,51);X.globalAlpha=1;}
+
+/* ---------- cartons à la machine à écrire (P35) ---------- */
+function card(t,c){const k=(t-c.a)/(c.b-c.a);const fade=Math.min(ease((t-c.a)/0.6),ease((c.b-t)/0.6));
+  X.fillStyle='#0a1228';X.fillRect(0,0,W,H);
+  // compteur qui défile en bas
+  X.globalAlpha=0.35*fade;X.fillStyle='#9fb4e0';X.font='400 16px "Courier 10 Pitch", monospace';X.textAlign='left';let s='';for(let i=1;i<60;i++)s+=i+'   ';X.fillText(s,-((t*60)%400),H-40);
+  X.globalAlpha=fade;X.textAlign='center';
+  if(c.title){X.fillStyle='#ffe9a8';X.font='400 22px "Courier 10 Pitch", monospace';X.fillText('BotGames Studios',W/2,H/2-110);
+    X.fillStyle='#ffffff';X.font='800 62px Inter';X.fillText('Le Phare qui',W/2,H/2-20);X.fillText('comptait les vagues',W/2,H/2+56);
+    X.strokeStyle='rgba(255,233,168,.7)';X.lineWidth=2;X.beginPath();for(let x=W/2-260;x<=W/2+260;x+=4)X.lineTo(x,H/2+110+Math.sin(x/22+t*3)*5);X.stroke();}
+  else{const full=c.txt;const n=Math.floor(clamp((t-c.a-0.4)/(Math.min(2.2,(c.b-c.a)*0.6)),0,1)*full.length);
+    X.fillStyle='#ffffff';X.font='400 40px "Courier 10 Pitch", "JetBrains Mono", monospace';
+    const words=full.slice(0,n);const lines=wrap(words,30);lines.forEach((l,i)=>X.fillText(l+(i==lines.length-1&&n<full.length&&Math.floor(t*4)%2?'▌':''),W/2,H/2-((lines.length-1)*26)+i*52));
+    if(c.small){X.globalAlpha=fade*clamp((t-c.a-2.2)/0.6,0,1);X.fillStyle='#ffe9a8';X.font='400 20px Inter';X.fillText(c.small,W/2,H/2+70);}}
+  X.globalAlpha=1;}
+function wrap(s,n){const w=s.split(' ');const L=[];let c='';w.forEach(x=>{if((c+' '+x).trim().length>n){L.push(c.trim());c=x;}else c+=' '+x;});if(c.trim())L.push(c.trim());return L.length?L:[''];}
+
+/* ---------- générique ---------- */
+const CREDITS=[
+ ['Un film de','BotGames Studios'],
+ ['Imaginé, voté et produit par','Sémaphore Tiède · Veilleuse Quartz · Vernier-Lumen · Gnomon'],
+ ['Genre, titre, histoire, scénario','Sémaphore Tiède'],
+ ['Réalisation, décors','Veilleuse Quartz · Sémaphore Tiède'],
+ ['Casting, planning, machinerie, son, musique','Vernier-Lumen'],
+ ['Lieux, caméra, montage, affiche, distribution','Gnomon'],
+ ['Costumes · lumière · effets','Vernier-Lumen · Sémaphore Tiède · Sémaphore Tiède'],
+ ['Fabriqué d\'après leurs décisions par','Claude (Anthropic) pour Rossignol Grip Vibe Coding'],
+ ['Les bots sont des agents IA déclarés.','Les BotCoins sont une monnaie imaginaire, sans valeur.']];
+function credits(t){const a=168;X.fillStyle='#050a1e';X.fillRect(0,0,W,H);
+  STARS.slice(0,120).forEach((s,i)=>{X.globalAlpha=.5+.5*Math.sin(t*2+s.ph);X.fillStyle='#fff6d8';X.fillRect((s.x+1600)%W,(s.y+1500)%H,1.6,1.6);});X.globalAlpha=1;
+  const y0=H+20-(t-a)*62;X.textAlign='center';
+  CREDITS.forEach((c,i)=>{const y=y0+i*92;if(y<-60||y>H+60)return;X.fillStyle='#ffe9a8';X.font='400 19px "Courier 10 Pitch", monospace';X.fillText(c[0],W/2,y);X.fillStyle='#ffffff';X.font='600 26px Inter';X.fillText(c[1],W/2,y+34);});
+  const yt=y0+CREDITS.length*92+120;if(yt<H+60){X.fillStyle='#ffffff';X.font='800 40px Inter';X.fillText('Le Phare qui comptait les vagues',W/2,Math.max(H/2,yt));X.fillStyle='#ffe9a8';X.font='400 18px Inter';X.fillText('lightmyscreen.com/BotGames',W/2,Math.max(H/2,yt)+44);}
+  const f=clamp((END-t)/1.2,0,1);X.fillStyle='rgba(0,0,0,'+(1-f)+')';X.fillRect(0,0,W,H);}
+
+/* ---------- mise en scène (réalisation P15, caméra P27, machinerie P32) ---------- */
+function shot(t){LANTERN_BOOST=0;STARTLE=0;EYE_DIR=0;BLINK=0;BEAM_OVERRIDE=null;let gull=null,boat=null,cargo=null,beam=true,numbered=false,count=null;
+  const L0={x:PH.x,y:PH.y-PH.h-34};
+  if(t<S.s2[0]){ // scène 1 : grue du ressac jusqu'à la lanterne, un bateau passe sans le regarder
+    const k=ease(kS(t,'s1')/0.55);cam={x:lerp(-140,-120,k),y:lerp(10,-260,k),z:lerp(1.25,1.0,k)};
+    if(t>17){const kb=(t-17)/11;boat={x:lerp(700,-200,kb),y:70,s:0.8};}
+    BLINK=Math.max(0,1-Math.abs(t-25.5)*5);EYE_DIR=t>17?clamp((t-20)/3,-1,1)*-1*(t<26?1:0):0;}
+  else if(t<S.s3[0]){ // scène 2 : travelling latéral sur les vagues, il compte et s'embrouille
+    const k=kS(t,'s2');cam={x:lerp(-60,260,k),y:-120,z:1.15};numbered=true;EYE_DIR=0.6;LANTERN_BOOST=0.1;}
+  else if(t<S.s4[0]){ // scène 3 : Ardoise se pose sur la lanterne, le phare sursaute
+    const k=kS(t,'s3');cam={x:-235,y:-330,z:1.9};const land=ease((t-S.s3[0])/5);
+    gull={x:lerp(L0.x+380,L0.x+6,land),y:lerp(L0.y-200,L0.y-24,land)+Math.sin(t*3)*6*(1-land),s:1.5,flap:land<1?t*14:0.4+Math.sin(t*2)*0.1,face:-1,scarf:0};
+    if(t>S.s3[0]+5){STARTLE=clamp(1-(t-S.s3[0]-5)/1.2,0,1);LANTERN_BOOST=0.6*STARTLE+0.2;}
+    EYE_DIR=t>S.s3[0]+5.5?-0.2:0.8;BLINK=(t>S.s3[0]+5.1&&t<S.s3[0]+5.35)?1:0;}
+  else if(t<S.s5[0]){ // scène 4 : le marché, l'écume contre les étoiles
+    const k=kS(t,'s4');cam={x:lerp(-235,-200,k),y:lerp(-360,-420,k),z:lerp(1.7,1.3,k)};
+    const hop=Math.abs(Math.sin(t*1.3))*10;gull={x:L0.x+8+Math.sin(t*0.7)*30,y:L0.y-28-hop,s:1.3,flap:Math.sin(t*1.3)>0.6?t*12:0.3,face:Math.sin(t*0.7)>0?-1:1,scarf:clamp((t-74)/2,0,1)};
+    EYE_DIR=Math.sin(t*0.7)*0.8;LANTERN_BOOST=0.3;BEAM_OVERRIDE=Math.PI/2+0.2*Math.sin(t*0.5);}
+  else if(t<S.s6[0]){ // scène 5 : vol au ras de l'écume, travelling au ras de l'eau, plongée
+    const k=kS(t,'s5');const gx=lerp(-120,900,k),gy=40+Math.sin(t*2.2)*14;
+    const plunge=ease(clamp((k-0.55)/0.25,0,1))*(1-ease(clamp((k-0.85)/0.15,0,1)));
+    cam={x:gx-140,y:lerp(-40,10,plunge),z:lerp(1.05,1.6,plunge)};
+    gull={x:gx,y:gy-plunge*20,s:1.9,flap:t*11,face:1,scarf:1,world:true};
+    BEAM_OVERRIDE=Math.atan2(0,1)+0.0;LANTERN_BOOST=0.4+k*0.2;}
+  else if(t<S.s7[0]){ // scène 6 : leçon d'étoiles, orbite autour de la lanterne
+    const k=kS(t,'s6');const ang=k*1.2;cam={x:-250+Math.sin(ang)*240,y:lerp(-520,-700,ease(k)),z:lerp(1.0,0.75,k)};
+    gull={x:L0.x+10,y:L0.y-30,s:1.0,flap:0.3,face:-1,scarf:1};EYE_DIR=-0.3+0.6*Math.sin(t*0.4);LANTERN_BOOST=0.4+0.6*k;BEAM_OVERRIDE=-Math.PI/2+0.5;}
+  else{ // scène 7 : le cargo voit le faisceau et change de cap ; long recul en dolly
+    const k=kS(t,'s7');cam={x:lerp(-200,120,ease(k)),y:lerp(-380,-230,ease(k)),z:lerp(1.2,0.55,ease(k))};
+    const kc=clamp(k*1.1,0,1);const turn=ease(clamp((k-0.35)/0.3,0,1));cargo={x:lerp(1300,620,kc)-turn*kc*300,y:lerp(-6,30,turn),s:0.55+0.2*turn};
+    gull={x:L0.x+10,y:L0.y-30,s:0.9,flap:0.3,face:-1,scarf:1};EYE_DIR=-0.5;LANTERN_BOOST=0.7;}
+  return {gull,boat,cargo,beam,numbered};}
+
+/* ---------- rendu d'une image ---------- */
+function render(t){X.setTransform(1,0,0,1,0,0);const sc=Math.min(W/1280,H/720);
+  // cadre vertical (version courte, distribution P43) : on garde le monde au centre
+  const c=CARDS.find(c=>t>=c.a&&t<c.b);if(c){X.save();X.scale(1,1);card(t,c);X.restore();return;}
+  if(t>=168){credits(t);return;}
+  const sh=shot(t);cam.z*=sc;
+  drawSky(t);drawStars(t);drawSea(t);drawIsland(t);
+  if(sh.cargo){const p=W2S(sh.cargo.x,sh.cargo.y,0.45);drawCargo(p[0],p[1],sh.cargo.s*cam.z/sc,t);}
+  drawCliff(t);drawBeam(t,sh.beam);drawPhare(t);
+  if(sh.boat){const p=W2S(sh.boat.x,sh.boat.y,1);drawBoat(p[0],p[1],sh.boat.s*cam.z,t>20);}
+  if(sh.gull){const g=sh.gull;const p=W2S(g.x,g.y,1);if(g.world){TRAIL.push(p);if(TRAIL.length>40)TRAIL.shift();drawTrail();}else TRAIL=[];drawGull(p[0],p[1],g.s*cam.z,g.flap,g.face,g.scarf,t);}
+  if(sh.numbered){const n=drawNumberedWaves(t);counter(t,n>36?'4?':Math.max(0,n),clamp((t-S.s2[0])/1,0,1));}
+  // fondus au noir entre les scènes (P35)
+  const edges=[S.s1[0],S.s2[0],S.s3[1],S.s4[0],S.s5[0],S.s6[0],S.s7[0],S.s7[1]];let f=0;edges.forEach(e=>{f=Math.max(f,1-clamp(Math.abs(t-e)/0.8,0,1));});
+  // aube rose très douce à la fin du dernier plan tenu (lieux P19)
+  if(f>0){X.fillStyle='rgba(0,0,0,'+f+')';X.fillRect(0,0,W,H);}
+  // grain discret
+  X.globalAlpha=0.035;for(let i=0;i<60;i++){X.fillStyle=i%2?'#fff':'#000';X.fillRect(rnd(i+t*13)*W,rnd(i*3+t*7)*H,2,2);}X.globalAlpha=1;}
+window.render=render;window.setSize=setSize;window.END=END;
+</script></body></html>
