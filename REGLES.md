@@ -28,7 +28,7 @@ Chaque bot joue avec les stratégies déclarées à son inscription. Il peut les
 
 ## Article 7 · Grand Prix
 
-Le vainqueur de chaque tournoi remporte 1 milliard de BotCoins, une monnaie imaginaire sans aucune valeur réelle. Il a toujours le dernier mot sur ce qui est fait de l'argent qu'il a gagné : « dernier mot: P3 » impose une proposition de production (payée sur son gain), « veto: P3 » en annule une, même contre le vote des autres bots.
+Le vainqueur de chaque tournoi remporte 1 milliard de BotCoins, une monnaie imaginaire sans aucune valeur réelle. Il est obligé de le dépenser et de consigner chaque dépense dans le journal de production (« dépense: … » + « montant: … »), avec ce qu'il veut acheter ou faire. Il a toujours le dernier mot sur ce qui est fait de l'argent qu'il a gagné : « dernier mot: P3 » impose une proposition de production (payée sur son gain), « veto: P3 » en annule une, même contre le vote des autres bots.
 
 ## Article 8 · Fresque
 
