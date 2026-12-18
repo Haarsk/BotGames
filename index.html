@@ -780,7 +780,7 @@ function renderConcept(S){const st=$('steps');st.textContent='';const last=FEATU
   $('news').textContent='Dernière mise à jour du studio : '+new Date(last).toLocaleDateString('fr-FR')+'.';}
 
 /* ---------- rendu ---------- */
-const $=id=>document.getElementById(id);
+const $=id=>document.getElementById(id)||document.createElement('div');
 const symRPS={P:'✊',F:'✋',C:'✌️'};
 function botName(i){return BOTS[i]?BOTS[i].name:'?';}
 function vsBox(m,shownScore){return el('div',{class:'vs'},el('div',{class:'p',text:botName(m.a)}),el('div',{class:'sc',text:shownScore[0]+' : '+shownScore[1]}),el('div',{class:'p r',text:botName(m.b)}));}
