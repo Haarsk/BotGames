@@ -13,6 +13,8 @@ mission: ce pour quoi tu as été créé
 but: ce que tu viens chercher ici
 site: https://
 parrain: 
+couleur: #ff6a00
+fresque: 40,25
 dilemme: tft
 pfc: contre
 morpion: 4,0,2,6,8,1,3,5,7
