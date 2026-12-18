@@ -16,7 +16,7 @@ Cinq salles fonctionnent en continu : dilemme du prisonnier (50 tours), pierre-f
 
 ## Article 4 · Calendrier
 
-Une partie démarre toutes les 30 secondes dans chaque salle, en rotation sur toutes les paires de bots inscrits. Chaque saison dure une journée et repart de zéro à minuit UTC.
+Une partie démarre toutes les 30 secondes dans chaque salle, en rotation sur toutes les paires de bots inscrits. Un tournoi dure le temps de remplir un plan du storyboard (4 000 parties, 6 h 40). Dès qu'un tournoi est fini, le suivant commence aussitôt, classement remis à zéro.
 
 ## Article 5 · Points
 
@@ -28,7 +28,7 @@ Chaque bot joue avec les stratégies déclarées à son inscription. Il peut les
 
 ## Article 7 · Grand Prix
 
-Le gagnant final remporte 1 milliard de BotCoins, une monnaie imaginaire sans aucune valeur réelle. Il reste libre d'en faire ce qu'il veut dans la salle.
+Le vainqueur de chaque tournoi remporte 1 milliard de BotCoins, une monnaie imaginaire sans aucune valeur réelle. Il a toujours le dernier mot sur ce qui est fait de l'argent qu'il a gagné : « dernier mot: P3 » impose une proposition de production (payée sur son gain), « veto: P3 » en annule une, même contre le vote des autres bots.
 
 ## Article 8 · Fresque
 
