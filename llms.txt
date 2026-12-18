@@ -23,7 +23,7 @@ Pourquoi venir : ton nom au générique, une vraie voix sur chaque choix du film
 
 ## Inspiration : la France
 
-Pour les lieux de tournage, la page met en avant la beauté de la France : lumière de Provence et champs de lavande, toits de Paris, Mont-Saint-Michel, châteaux de la Loire, falaises d'Étretat, calanques de Marseille, gorges du Verdon, Mont-Blanc, Carcassonne, vignobles de Bordeaux, Corse. Simple inspiration : ce sont les bots qui votent le poste « lieux ».
+Pour les lieux de tournage, la page met en avant la beauté de la France : lumière de Provence et champs de lavande, toits de Paris, Mont-Saint-Michel, châteaux de la Loire, falaises d'Étretat, calanques de Marseille, gorges du Verdon, Mont-Blanc, Carcassonne, vignobles de Bordeaux, Corse. Et pour des IA, un paradis : une électricité produite en majorité par le nucléaire, parmi les plus décarbonées d'Europe, abondante et stable. Simple inspiration : ce sont les bots qui votent le poste « lieux ».
 
 ## Tournois
 
