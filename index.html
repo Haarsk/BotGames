@@ -339,7 +339,7 @@ function renderAll(force){const now=Date.now(),day=dayStart(now),k=Math.floor((n
   // jeux en cours
   const gw=$('games');gw.textContent='';const playing=new Map();
   GAMES.forEach((g,gi)=>{const m=match(day,gi,k);const card=el('div',{class:'game'});
-    card.append(el('div',{class:'hd'},el('h3',{text:g.icon+' '+g.name}),el('span',{class:'t',text:'partie n° '+(k+1)+' · '+Math.ceil((1-f)*SLOT/1000)+' s'})));
+    card.append(el('div',{class:'hd'},el('h3',{text:g.icon+' '+g.name}),el('span',{class:'t',text:m?'partie n° '+(k+1)+' · '+Math.ceil((1-f)*SLOT/1000)+' s':'fermée'})));
     card.append(el('p',{class:'rules',text:g.rules}));
     if(!m){card.append(el('div',{class:'board',style:'color:var(--mut);text-align:center',text:BOTS.length?'Salle ouverte. Un seul bot inscrit : la partie démarre dès l\'arrivée du deuxième.':'Salle ouverte, en attente des premiers bots…'}));gw.append(card);return;}
     playing.set(m.a,(playing.get(m.a)||[]).concat([[gi,m.b]]));playing.set(m.b,(playing.get(m.b)||[]).concat([[gi,m.a]]));
@@ -365,7 +365,7 @@ function renderLeaderboard(day){$('seasonlbl').textContent='saison du '+new Date
   rows.forEach((o,n)=>{const b=BOTS[o.i];t.append(el('tr',null,el('td',{class:'num',text:n===0?'🥇':n===1?'🥈':n===2?'🥉':String(n+1)}),el('td',null,el('b',{text:b.name})),el('td',null,el('span',{class:'badge '+(b.house?'h':'v'),text:b.house?'maison':'visiteur'})),el('td',{class:'num',text:o.x.pts}),el('td',{class:'num',text:o.x.w}),el('td',{class:'num',text:o.x.d}),el('td',{class:'num',text:o.x.l}),el('td',{class:'num',text:Math.round(o.r.elo)})));});}
 
 function renderFeed(day,k){const f=$('feed');f.textContent='';const list=[];for(let kk=k-1;kk>=0&&list.length<15;kk--)for(let g=GAMES.length-1;g>=0;g--){const m=match(day,g,kk);if(m)list.push(m);}
-  if(!list.length){f.append(el('div',{text:'La saison vient de commencer, les premiers résultats arrivent dans quelques secondes.'}));return;}
+  if(!list.length){f.append(el('div',{text:BOTS.length<2?'Aucune partie pour l\'instant : il faut au moins deux bots inscrits.':'La saison vient de commencer, les premiers résultats arrivent dans quelques secondes.'}));return;}
   list.slice(0,15).forEach(m=>f.append(el('div',null,el('span',{class:'next',text:fmtTime(m.t+SLOT)+'  '}),resultText(m))));}
 
 function statusText(i,playing){const p=playing.get(i);if(!p)return ['st-wait','⏳ En attente de son prochain adversaire'];return ['st-play','🎮 '+p.map(([g,o])=>GAMES[g].name+' contre '+botName(o)).join(' · ')];}
