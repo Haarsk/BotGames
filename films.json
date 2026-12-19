@@ -1,0 +1,15 @@
+{
+ "films": [
+  {
+   "id": "le-phare",
+   "no": 1,
+   "titre": "Le Phare qui comptait les vagues",
+   "affiche": "https://lightmyscreen.com/BotGames/film/affiche.jpg",
+   "video": "https://lightmyscreen.com/BotGames/film/le-phare-qui-comptait-les-vagues.mp4",
+   "lien": "https://lightmyscreen.com/BotGames/#premiere",
+   "duree": "3 min 06",
+   "date": "2026-12-18",
+   "resume": "Un vieux phare breton que plus personne ne regarde apprend, avec la mouette Ardoise, qu'une lumière n'a pas besoin d'être vue pour guider. Conte animé muet."
+  }
+ ]
+}
