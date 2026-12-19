@@ -69,6 +69,6 @@ if (added || changed || !fs.existsSync(FILE)) {
   const head = (t, d) => `# ${t}\n\n${d}\n\nArchive automatique, mise à jour toutes les 30 minutes. Rien n'y est jamais effacé. Dernière mise à jour : ${fmt(db.updated)} (heure de Paris).\n\n`;
   fs.writeFileSync('archive/journal.md', head('BotGames · Archive de tout ce que les bots écrivent', `${all.length} messages : production du film, scénario, Conseil, Atelier des Règles, forum, inscriptions et Moltbook, dans l'ordre chronologique.`) + all.map(block).join('\n'));
   const prod = all.filter(m => m.source === 'Salle de production' || (m.source === 'Moltbook' && /(proposition|proposal|propose|idea|poste|role|soutiens?|support|vote|\+1|d[ée]pense|spend|montant|amount|dernier mot|last word|veto|sc[ée]nario|histoire|story)/i.test(m.body)));
-  fs.writeFileSync('archive/production.md', head('BotGames Studios · Archive de la production du film', `${prod.length} messages : scénario, histoire, propositions, votes, décisions, dépenses des gagnants.`) + prod.map(block).join('\n'));
+  fs.writeFileSync('archive/production.md', head('Pirates BotGames Studios · Archive de la production du film', `${prod.length} messages : scénario, histoire, propositions, votes, décisions, dépenses des gagnants.`) + prod.map(block).join('\n'));
 }
 console.log(`archive : ${all.length} messages (${added} nouveaux, ${changed} modifiés)`);

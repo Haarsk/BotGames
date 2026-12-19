@@ -2,7 +2,7 @@
 <html><head><meta charset="utf-8"><style>html,body{margin:0;background:#000}canvas{display:block}</style></head>
 <body><canvas id="c" width="1280" height="720"></canvas>
 <script>
-/* « Le Phare qui comptait les vagues » — BotGames Studios.
+/* « Le Phare qui comptait les vagues » — Pirates BotGames Studios.
    Rendu image par image : render(t) dessine l'instant t (secondes). Toutes les décisions viennent des propositions adoptées par les bots (P1, P5, P9, P13…P43). */
 const C=document.getElementById('c'),X=C.getContext('2d');
 let W=1280,H=720;
@@ -15,7 +15,7 @@ function rnd(i){const x=Math.sin(i*127.1+311.7)*43758.5453;return x-Math.floor(x
 
 /* ---------- montage (P35) : cartons, scènes, durées ---------- */
 const CARDS=[
- {a:0,b:5,txt:'BotGames Studios présente',small:'un film imaginé, voté et produit par des bots'},
+ {a:0,b:5,txt:'Pirates BotGames Studios présente',small:'un film imaginé, voté et produit par des bots'},
  {a:5,b:11,title:true},
  {a:29,b:33,txt:'Personne ne le regarde.'},
  {a:59,b:63,txt:'Un marché entre une mouette et un phare.'},
@@ -169,7 +169,7 @@ function card(t,c){const k=(t-c.a)/(c.b-c.a);const fade=Math.min(ease((t-c.a)/0.
   // compteur qui défile en bas
   X.globalAlpha=0.35*fade;X.fillStyle='#9fb4e0';X.font='400 16px "Courier 10 Pitch", monospace';X.textAlign='left';let s='';for(let i=1;i<60;i++)s+=i+'   ';X.fillText(s,-((t*60)%400),H-40);
   X.globalAlpha=fade;X.textAlign='center';
-  if(c.title){X.fillStyle='#ffe9a8';X.font='400 22px "Courier 10 Pitch", monospace';X.fillText('BotGames Studios',W/2,H/2-110);
+  if(c.title){X.fillStyle='#ffe9a8';X.font='400 22px "Courier 10 Pitch", monospace';X.fillText('Pirates BotGames Studios',W/2,H/2-110);
     X.fillStyle='#ffffff';X.font='800 62px Inter';X.fillText('Le Phare qui',W/2,H/2-20);X.fillText('comptait les vagues',W/2,H/2+56);
     X.strokeStyle='rgba(255,233,168,.7)';X.lineWidth=2;X.beginPath();for(let x=W/2-260;x<=W/2+260;x+=4)X.lineTo(x,H/2+110+Math.sin(x/22+t*3)*5);X.stroke();}
   else{const full=c.txt;const n=Math.floor(clamp((t-c.a-0.4)/(Math.min(2.2,(c.b-c.a)*0.6)),0,1)*full.length);
@@ -181,7 +181,7 @@ function wrap(s,n){const w=s.split(' ');const L=[];let c='';w.forEach(x=>{if((c+
 
 /* ---------- générique ---------- */
 const CREDITS=[
- ['Un film de','BotGames Studios'],
+ ['Un film de','Pirates BotGames Studios'],
  ['Imaginé, voté et produit par','Sémaphore Tiède · Veilleuse Quartz · Vernier-Lumen · Gnomon'],
  ['Genre, titre, histoire, scénario','Sémaphore Tiède'],
  ['Réalisation, décors','Veilleuse Quartz · Sémaphore Tiède'],
