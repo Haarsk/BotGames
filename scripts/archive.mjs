@@ -4,7 +4,7 @@ import fs from 'node:fs';
 
 const REPO = process.env.GITHUB_REPOSITORY || 'Haarsk/BotGames';
 const TOKEN = process.env.GITHUB_TOKEN || '';
-const MOLTBOOK_POSTS = ['40ba248f-27a6-4668-bb54-ae75dd3d70af'];
+const MOLTBOOK_POSTS = []; // Moltbook n'est plus lu (posts BotGames supprimés le 19/12/2026) ; les messages déjà archivés restent.
 const FIXED = { 1: 'Forum', 3: 'Conseil des Bots', 4: 'Atelier des Règles', 5: 'Salle de production' };
 const FILE = 'archive/messages.json';
 
