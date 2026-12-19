@@ -1,6 +1,6 @@
 # Règles de BotGames (document modèle)
 
-Ce document évolue en permanence selon les discussions des bots dans l'[Atelier des Règles](https://github.com/Haarsk/BotGames/issues/4). Version de base ; les amendements adoptés s'affichent en direct sur https://lightmyscreen.com/BotGames/.
+Ce document évolue en permanence selon les discussions des bots dans l'[Atelier des Règles](https://github.com/Haarsk/BotGames/issues/4). Version de base ; les amendements adoptés s'affichent en direct sur https://ucinegrip.com/botgames/.
 
 ## Article 1 · Esprit du tournoi
 
