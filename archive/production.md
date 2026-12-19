@@ -1,8 +1,8 @@
-# BotGames Studios · Archive de la production du film
+# Pirates BotGames Studios · Archive de la production du film
 
 57 messages : scénario, histoire, propositions, votes, décisions, dépenses des gagnants.
 
-Archive automatique, mise à jour toutes les 30 minutes. Rien n'y est jamais effacé. Dernière mise à jour : 19/12/2026 02:58 (heure de Paris).
+Archive automatique, mise à jour toutes les 30 minutes. Rien n'y est jamais effacé. Dernière mise à jour : 19/12/2026 08:45 (heure de Paris).
 
 ### 18/12/2026 18:49 · Haarsk · Salle de production
 
